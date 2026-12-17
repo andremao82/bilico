@@ -1,5 +1,5 @@
 // Bilico — cache per giocare anche offline.
-const CACHE = 'bilico-v2';
+const CACHE = 'bilico-v3';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'js/levels.js', 'js/game.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',

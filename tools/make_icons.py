@@ -24,40 +24,46 @@ def hexc(s):
 
 
 def icon(n):
+    """Stile minimal: fondo chiaro, fulcro scuro, asse e due blocchi in bilico."""
+    bg = hexc('#f5f5f3')
+
+    def rrect(x0, y0, x1, y1, r):
+        def f(x, y):
+            dx = max(x0 + r - x, 0, x - (x1 - r))
+            dy = max(y0 + r - y, 0, y - (y1 - r))
+            return x0 <= x <= x1 and y0 <= y <= y1 and dx * dx + dy * dy <= r * r
+        return f
+
+    def tri(xc, yt, w, yb):
+        def f(x, y):
+            if not (yt <= y <= yb):
+                return False
+            k = (y - yt) / (yb - yt)
+            return abs(x - xc) <= w / 2 * k
+        return f
+
+    shapes = [
+        (tri(0.5, 0.50, 0.30, 0.76), hexc('#1d1d1f')),
+        (rrect(0.20, 0.79, 0.80, 0.82, 0.015), (226, 226, 223)),
+        (rrect(0.16, 0.40, 0.84, 0.50, 0.025), hexc('#ff5a4e')),
+        (rrect(0.27, 0.22, 0.53, 0.38, 0.025), hexc('#3b82f6')),
+        (rrect(0.56, 0.24, 0.72, 0.38, 0.025), hexc('#ffb020')),
+    ]
+    S = 4
     px = bytearray(n * n * 3)
-    top, bot = hexc('#bfe6ff'), hexc('#effae6')
     for y in range(n):
-        k = y / n
-        col = tuple(int(top[i] + (bot[i] - top[i]) * k) for i in range(3))
         for x in range(n):
-            px[(y * n + x) * 3:(y * n + x) * 3 + 3] = bytes(col)
-
-    def rect(x0, y0, x1, y1, c, tilt=0.0):
-        c = hexc(c)
-        dark = tuple(int(v * 0.72) for v in c)
-        cx = (x0 + x1) / 2
-        for y in range(int(y0 * n), int(y1 * n)):
-            for x in range(int((x0 - .05) * n), int((x1 + .05) * n)):
-                fx = x / n - tilt * (y / n - y1)
-                if x0 <= fx < x1 and 0 <= x < n:
-                    edge = (y1 - y / n) < 0.018
-                    px[(y * n + x) * 3:(y * n + x) * 3 + 3] = bytes(dark if edge else c)
-        return cx
-
-    def tri(xc, yb, w, h, c):
-        c = hexc(c)
-        for y in range(int((yb - h) * n), int(yb * n)):
-            k = (y / n - (yb - h)) / h
-            half = w / 2 * k
-            for x in range(int((xc - half) * n), int((xc + half) * n)):
-                px[(y * n + x) * 3:(y * n + x) * 3 + 3] = bytes(c)
-
-    rect(0.30, 0.80, 0.70, 1.00, '#8a7158')
-    rect(0.18, 0.68, 0.82, 0.80, '#e8684a')
-    rect(0.26, 0.56, 0.54, 0.68, '#f2b134')
-    rect(0.56, 0.56, 0.76, 0.68, '#4fb3a9')
-    rect(0.32, 0.44, 0.70, 0.56, '#7f6bd6')
-    tri(0.51, 0.44, 0.26, 0.20, '#f28fb3')
+            acc = [0, 0, 0]
+            for sy in range(S):
+                for sx in range(S):
+                    u, v = (x + (sx + .5) / S) / n, (y + (sy + .5) / S) / n
+                    c = bg
+                    for f, col in shapes:
+                        if f(u, v):
+                            c = col
+                    acc[0] += c[0]; acc[1] += c[1]; acc[2] += c[2]
+            i = (y * n + x) * 3
+            px[i:i + 3] = bytes(int(a / (S * S)) for a in acc)
     return px
 
 
